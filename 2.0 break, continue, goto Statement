@@ -1,0 +1,111 @@
+Let's understand them with easy examples in Bangla.
+1. break Statement
+Meaning: কোনো Loop বা Switch থেকে সম্পূর্ণভাবে বের হয়ে আসা।
+
+When C# encounters break, it immediately terminates the current loop or switch statement.
+
+Example:
+for (int i = 1; i <= 10; i++)
+{
+    if (i == 5)
+    {
+        break;
+    }
+
+    Console.WriteLine(i);
+}
+
+
+Output:
+1
+2
+3
+4
+
+
+Explanation in Bangla:
+- Loop শুরু হবে 1 থেকে।
+- 1, 2, 3, 4 print হবে।
+- যখন i == 5 হবে, তখন break execute হবে।
+- সম্পূর্ণ Loop বন্ধ হয়ে যাবে।
+- 6 থেকে 10 পর্যন্ত আর execute হবে না।
+Remember
+ break = সম্পূর্ণ Loop বন্ধ করে বের হয়ে যাওয়া।
+2. continue Statement
+Meaning: বর্তমান Iteration বাদ দিয়ে পরবর্তী Iteration-এ চলে যাওয়া।
+
+When C# encounters continue, it skips the remaining code of the current iteration and moves to the next iteration.
+
+Example:
+for (int i = 1; i <= 10; i++)
+{
+    if (i == 5)
+    {
+        continue;
+    }
+
+    Console.WriteLine(i);
+}
+
+
+Output:
+1
+2
+3
+4
+6
+7
+8
+9
+10
+
+
+Explanation in Bangla:
+- Loop শুরু হবে 1 থেকে।
+- 1, 2, 3, 4 print হবে।
+- যখন i == 5 হবে, তখন continue execute হবে।
+- শুধু 5 বাদ যাবে।
+- Loop বন্ধ হবে না।
+- 6 থেকে 10 পর্যন্ত চলতে থাকবে।
+Remember
+ continue = শুধু বর্তমান Iteration বাদ দেওয়া।
+3. goto Statement
+Meaning: প্রোগ্রামের একটি নির্দিষ্ট Label-এ সরাসরি চলে যাওয়া।
+
+The goto statement transfers program execution to a specified label within the same function or an applicable switch context.
+
+Example:
+int i = 1;
+
+Start:
+
+Console.WriteLine(i);
+
+i++;
+
+if (i <= 5)
+{
+    goto Start;
+}
+
+
+Output:
+1
+2
+3
+4
+5
+
+
+Explanation in Bangla:
+- Start: হলো একটি Label।
+- প্রথমে 1 print হবে।
+- i++ দিয়ে i-এর মান বাড়বে।
+- goto Start আবার Start Label-এ নিয়ে যাবে।
+- এভাবে 5 পর্যন্ত চলবে।
+Important: goto ব্যবহার করে Loop তৈরি করা সম্ভব, তবে সাধারণত for, while বা do-while ব্যবহার করাই ভালো। অতিরিক্ত goto ব্যবহার করলে Code বোঝা কঠিন হতে পারে।
+4. Difference Between break, continue and goto
+Statement	কাজ	Result
+break	Loop বন্ধ করে	Exit
+continue	বর্তমান Iteration বাদ দেয়	Next iteration
+goto	নির্দিষ্ট Label-এ যায়	Jump
