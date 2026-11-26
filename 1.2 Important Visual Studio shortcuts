@@ -1,0 +1,8 @@
+////Visual Studio shortcuts
+F5	      Start --> Debugging	Application চালু করে Debugging শুরু করে
+F6	      Build Solution --> পুরো Solution Build করে
+F9	      Toggle Breakpoint	--> Code-এর নির্দিষ্ট লাইনে Breakpoint সেট/রিমুভ করে
+F10	      Step Over	--> পরবর্তী লাইনে যায়, Method-এর ভিতরে প্রবেশ করে না
+F11	      Step Into	--> Method-এর ভিতরে প্রবেশ করে Step by Step Code Execute করে
+F12	      Go To Definition --> কোনো Method, Class বা Variable-এর Definition-এ নিয়ে যায়
+Tab	      Indent / Auto Complete -->	Code Indent করে অথবা IntelliSense Suggestion গ্রহণ করে
