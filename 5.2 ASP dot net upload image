@@ -1,1 +1,469 @@
 /////////ASP dot net upload image//////////////////
+
+Upload image in ASP.NET (1-10 step)
+
+///////1. Create Folder/////////////////////////
+
+-	Create an upload folder in wwwroot
+-	Create an students folder in upload
+wwwroot/uploads/students/
+├── wwwroot/
+│   ├── uploads/
+│   │   └── students/
+│   │
+│   ├── css/
+│   ├── js/
+│   └── lib/
+
+
+///////2. Update Student Model/////////////////////////
+
+-	Open:   Models/Student.cs
+-	Add two properties:
+
+using System.ComponentModel.DataAnnotations;
+
+namespace StudentCrud.Models
+{
+    public class Student
+    {
+        public int Id { get; set; }
+
+        [Required]
+        [StringLength(100)]
+        public string Name { get; set; } = string.Empty;
+
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        public string? Phone { get; set; }
+
+        public string? Address { get; set; }
+
+         //Uploaded image path like     /uploads/students/abc123.jpg
+        public string? Image { get; set; }
+
+        // Receives the uploaded image from the HTML form
+        //ImageFile is not a database column. We will explicitly exclude it from EF Core mapping.
+         [NotMapped]
+        public IFormFile? ImageFile { get; set; }
+    }
+}
+
+///////3. Update Database Model (we need to create “Image” column in Students table /////////////////////////
+
+-	Go to Tools
+-	Open Package Manager Console and run below command
+
+	Add-Migration AddStudentImage    	(enter)
+	Update-Database				(enter)
+
+
+** ImageFile is only for receiving an uploaded file, it must not be mapped to SQL Server (if you not added before, add it).
+-	Add this namespace to Student.cs   model
+
+	using System.ComponentModel.DataAnnotations.Schema;
+
+
+-	And update the property of Student.cs   model
+
+	[NotMapped]
+	public IFormFile? ImageFile { get; set; }
+
+
+///////4. Create Image Upload Logic in Controller/////////////////////////
+
+-	Open   Controllers/StudentsController.cs
+-	Add these namespaces:
+
+	using Microsoft.AspNetCore.Hosting;
+	using System.IO;
+
+-	Inside your StudentsController class, add:
+
+	private readonly IWebHostEnvironment _environment;  // to locate wwwroot folder
+
+	public StudentsController(ApplicationDbContext context,
+    				   IWebHostEnvironment environment)
+	{
+    		_context = context;
+    		_environment = environment;
+	}
+
+
+-	write this upload method:
+
+private async Task<string?> UploadImage(IFormFile? imageFile)
+{
+    if (imageFile == null || imageFile.Length == 0)
+    {
+        return null;
+    }
+
+    // Allowed extensions
+    var allowedExtensions = new[]
+    {
+        ".jpg", ".jpeg", ".png", ".webp"
+    };
+
+    var extension = Path.GetExtension(imageFile.FileName)
+        .ToLowerInvariant();
+
+    if (!allowedExtensions.Contains(extension))
+    {
+        throw new InvalidOperationException(
+            "Only JPG, JPEG, PNG and WEBP images are allowed.");
+    }
+
+    // Maximum file size: 2 MB
+    if (imageFile.Length > 2 * 1024 * 1024)
+    {
+        throw new InvalidOperationException(
+            "Image size cannot exceed 2 MB.");
+    }
+
+    // Create unique filename
+    var fileName = Guid.NewGuid().ToString("N") + extension;
+
+    // Upload directory
+    var uploadFolder = Path.Combine(
+        _environment.WebRootPath,
+        "uploads",
+        "students"
+    );
+
+    // Create directory if it doesn't exist
+    Directory.CreateDirectory(uploadFolder);
+
+    // Full image path
+    var filePath = Path.Combine(uploadFolder, fileName);
+
+    // Save image
+    using (var stream = new FileStream(filePath, FileMode.Create))
+    {
+        await imageFile.CopyToAsync(stream);
+    }
+
+    return "/uploads/students/" + fileName;
+}
+
+
+///////5. Create Student Form with Image Upload input field/////////////////////////
+
+-	Open  Views/Students/Create.cshtml
+-	Add this form:
+
+
+@model StudentCrud.Models.Student
+
+@{
+    ViewData["Title"] = "Create Student";
+}
+
+<div class="container mt-4">
+
+    <h2>Add New Student</h2>
+
+    <form asp-action="Create"   method="post"    enctype="multipart/form-data">
+
+        <div asp-validation-summary="All"
+             class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Phone"></label>
+            <input asp-for="Phone" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Address"></label>
+            <textarea asp-for="Address"
+                      class="form-control"></textarea>
+        </div>
+
+        <!-- Image Upload Start ------------------------------>
+        <div class="mb-3">
+
+            <label class="form-label">
+                Student Photo
+            </label>
+
+            <input asp-for="ImageFile"
+                   type="file"
+                   accept=".jpg,.jpeg,.png,.webp"
+                   class="form-control" />
+        </div>
+        <!-- Image Upload End ------------------------------>
+
+        <button type="submit" class="btn btn-success">
+            Save Student
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Back
+        </a>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+///////6. Update Create Method in Controller/////////////////////////
+
+-	Find your existing Create POST method in Controllers/StudentsController.cs and Replace it with:
+
+
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Create(Student student)
+{
+    try
+    {
+        if (ModelState.IsValid)
+        {
+           //Upload Image
+            if (student.ImageFile != null)
+            {
+                student.Image = await UploadImage(
+                    student.ImageFile
+                );
+            }
+
+            _context.Students.Add(student);
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
+        }
+    }
+    catch (InvalidOperationException ex)
+    {
+        ModelState.AddModelError("ImageFile", ex.Message);
+    }
+
+    return View(student);
+}
+
+
+///////7. Display Uploaded Image in Student List/////////////////////////
+
+-	Open  Views/Students/Index.cshtml
+-	Add an Image column to your table
+
+	<th>Photo</th>
+
+-	Inside your foreach loop:
+
+<td>
+    @if (!string.IsNullOrEmpty(student.Image))
+    {
+        <img src="@student.Image"
+             width="70"
+             height="70"
+             style="object-fit:cover; border-radius:8px;" />
+    }
+    else
+    {
+        <span>No Photo</span>
+    }
+</td>
+
+
+///////8. Edit Student and Replace Image/////////////////////////
+
+-	Add delete image method in  Controllers/StudentsController.cs
+
+private void DeleteImage(string? imagePath)
+{
+    if (string.IsNullOrEmpty(imagePath))
+    {
+        return;
+    }
+
+    var fileName = Path.GetFileName(imagePath);
+
+    var filePath = Path.Combine(
+        _environment.WebRootPath,
+        "uploads",
+        "students",
+        fileName
+    );
+
+    if (System.IO.File.Exists(filePath))
+    {
+        System.IO.File.Delete(filePath);
+    }
+}
+
+
+
+
+
+-	Now replace your existing Edit POST method:
+
+
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Edit(int id, Student student)
+{
+    if (id != student.Id)
+    {
+        return NotFound();
+    }
+
+    var existingStudent = await _context.Students.FindAsync(id);
+
+    if (existingStudent == null)
+    {
+        return NotFound();
+    }
+
+    if (ModelState.IsValid)
+    {
+        string? oldImage = existingStudent.Image;
+
+        try
+        {
+            // Update student information
+            existingStudent.Name = student.Name;
+            existingStudent.Email = student.Email;
+            existingStudent.Phone = student.Phone;
+            existingStudent.Address = student.Address;
+
+            // Replace image only if a new one is selected
+            if (student.ImageFile != null &&
+                student.ImageFile.Length > 0)
+            {
+                existingStudent.Image = await UploadImage(
+                    student.ImageFile
+                );
+            }
+
+            await _context.SaveChangesAsync();
+
+            // Delete old image after successful database update
+            if (existingStudent.Image != oldImage)
+            {
+                DeleteImage(oldImage);
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError("ImageFile", ex.Message);
+        }
+    }
+
+    return View(student);
+}
+
+///////9. Now update Views/Students/Edit.cshtml./////////////////////////
+
+-	Add the following inside your edit form:
+
+<div class="mb-3">
+
+    <label class="form-label">Current Photo</label>
+
+    @if (!string.IsNullOrEmpty(Model.Image))
+    {
+        <div class="mb-2">
+            <img src="@Model.Image"
+                 width="120"
+                 height="120"
+                 style="object-fit:cover;" />
+        </div>
+    }
+
+    <label class="form-label">Change Photo</label>
+
+    <input asp-for="ImageFile"
+           type="file"
+           accept=".jpg,.jpeg,.png,.webp"
+           class="form-control" />
+
+    <span asp-validation-for="ImageFile"
+          class="text-danger"></span>
+
+</div>
+
+-	Also make sure your Edit form contains:
+
+	<form asp-action="Edit" method="post" enctype="multipart/form-data">
+
+
+///////10. Delete Student and Its Image/////////////////////////
+
+In your existing DeleteConfirmed() method of Controllers/StudentsController.cs
+  controller, replace the code with:
+
+[HttpPost, ActionName("Delete")]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> DeleteConfirmed(int id)
+{
+    var student = await _context.Students.FindAsync(id);
+
+    if (student != null)
+    {
+        // Save image path before deleting student
+        var imagePath = student.Image;
+
+        // Delete student from database
+        _context.Students.Remove(student);
+
+        await _context.SaveChangesAsync();
+
+        // Delete physical image
+        DeleteImage(imagePath);
+    }
+
+    return RedirectToAction(nameof(Index));
+}
+
+Final Project Structure:
+StudentCrud/
+│
+├── Controllers/
+│   └── StudentsController.cs
+│
+├── Data/
+│   └── ApplicationDbContext.cs
+│
+├── Models/
+│   └── Student.cs
+│
+├── Views/
+│   └── Students/
+│       ├── Index.cshtml
+│       ├── Create.cshtml
+│       ├── Edit.cshtml
+│       ├── Details.cshtml
+│       └── Delete.cshtml
+│
+├── wwwroot/
+│   └── uploads/
+│       └── students/
+│           ├── image1.jpg
+│           └── image2.png
+│
+├── appsettings.json
+└── Program.cs
+
