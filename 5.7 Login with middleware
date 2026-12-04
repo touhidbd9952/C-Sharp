@@ -1,1 +1,387 @@
 ////////Login with middleware////////////
+
+Login to ….  Logout in ASP.NET
+
+Student Management System
+ 
+Login Page
+Email + Password
+
+ 
+Authentication Middleware
+Checks whether the user is authenticated
+
+ 
+Dashboard (Protected Area)
+Student List
+Insert Student
+Edit Student
+Delete Student
+
+ 
+Logout
+
+
+
+Step-1: Create “User” Model
+-	Right click on “Model” folder class
+-	Named it “User”
+-	Open Model/User.cs  and copy paste below code 
+using System.ComponentModel.DataAnnotations;
+
+namespace StudentManagement.Models
+{
+    public class User
+    {
+        public int Id { get; set; }
+
+        [Required]
+        public string Name { get; set; } = "";
+
+        [Required]
+        public string Email { get; set; } = "";
+
+        [Required]
+        public string PasswordHash { get; set; } = "";
+    }
+}
+
+
+Step-2: Configure Authentication Middleware
+-	Open   Program.cs.
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using StudentManagement.Data;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// MVC
+builder.Services.AddControllersWithViews();
+
+// Database Connection
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+    )
+);
+
+// Authentication
+builder.Services.AddAuthentication(
+    CookieAuthenticationDefaults.AuthenticationScheme
+)
+.AddCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+
+    options.AccessDeniedPath = "/Account/AccessDenied";
+
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+
+    options.SlidingExpiration = true;
+});
+
+// Authorization
+builder.Services.AddAuthorization();
+
+var app = builder.Build();
+
+// Middleware
+app.UseHttpsRedirection();
+
+app.UseStaticFiles();
+
+app.UseRouting();
+
+// Authentication Middleware
+app.UseAuthentication();
+
+// Authorization Middleware
+app.UseAuthorization();
+
+// Default Route
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Account}/{action=Login}/{id?}"
+);
+
+app.Run();
+
+ 
+
+ 
+ 
+
+
+
+
+Step-3: Create Login Controller
+-	Create Controllers/AccountController.cs
+-	Open Controllers/AccountController.cs and copy paste below code
+
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
+
+using StudentManagement.Data;
+using StudentManagement.Models;
+
+namespace StudentManagement.Controllers
+{
+    public class AccountController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+
+        private readonly PasswordHasher<User> _hasher = new();
+
+        public AccountController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        ////////// Login Page/////////////////////////////////////////////////////////////
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult Login()
+        {
+            if (User.Identity?.IsAuthenticated == true)
+                return RedirectToAction("Index", "Students");
+
+            return View();
+        }
+
+        //////////Login Process/////////////////////////////////////////////////////////////
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(
+            string email,
+            string password)
+        {
+            var user = await _context.Users
+                .FirstOrDefaultAsync(x => x.Email == email);
+
+            if (user == null)
+            {
+                ViewBag.Error = "Invalid email or password";
+                return View();
+            }
+
+            var result = _hasher.VerifyHashedPassword(
+                user,
+                user.PasswordHash,
+                password
+            );
+
+            if (result == PasswordVerificationResult.Failed)
+            {
+                ViewBag.Error = "Invalid email or password";
+                return View();
+            }
+
+            // Create Claims
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier,
+                    user.Id.ToString()),
+
+                new Claim(ClaimTypes.Name, user.Name),
+
+                new Claim(ClaimTypes.Email, user.Email)
+            };
+
+            var identity = new ClaimsIdentity(
+                claims,
+                CookieAuthenticationDefaults.AuthenticationScheme
+            );
+
+            var principal = new ClaimsPrincipal(identity);
+
+            // Create Authentication Cookie
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                principal
+            );
+
+            return RedirectToAction("Index", "Students");
+        }
+
+        ////////// Logout/////////////////////////////////////////////////////////////
+        [Authorize]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme
+            );
+
+            return RedirectToAction("Login");
+        }
+
+        // Access Denied
+        [AllowAnonymous]
+        public IActionResult AccessDenied()
+        {
+            return Content("You are not authorized to access this page.");
+        }
+    }
+}
+
+Step-4: Create “Login View” Page
+-	Create    Views/Account/Login.cshtml
+-	Open Views/Account/Login.cshtml and copy paste below code
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-4">
+
+            <div class="card shadow">
+
+                <div class="card-header text-center">
+                    <h4>User Login</h4>
+                </div>
+
+                <div class="card-body">
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.Error
+                        </div>
+                    }
+
+                    <form asp-controller="Account"
+                          asp-action="Login"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+
+                            <label>Email</label>
+
+                            <input type="email"
+                                   name="email"
+                                   class="form-control"
+                                   required />
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>Password</label>
+
+                            <input type="password"
+                                   name="password"
+                                   class="form-control"
+                                   required />
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            Login
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+Step-5:  Create an initial Admin User
+-	Now we need a user to log in
+-	Create Data/DbInitializer.cs
+-	Open Data/DbInitializer.cs 
+
+using Microsoft.AspNetCore.Identity;
+using StudentManagement.Models;
+
+namespace StudentManagement.Data
+{
+    public static class DbInitializer
+    {
+        public static void Seed(ApplicationDbContext context)
+        {
+            if (context.Users.Any())
+                return;
+
+            var user = new User
+            {
+                Name = "Admin",
+                Email = "admin@gmail.com"
+            };
+
+            var hasher = new PasswordHasher<User>();
+
+            user.PasswordHash = hasher.HashPassword(
+                user,
+                "Admin@123"
+            );
+
+            context.Users.Add(user);
+
+            context.SaveChanges();
+        }
+    }
+}
+
+-	Now add this code to Program.cs, just before app.Run():
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+
+    DbInitializer.Seed(context);
+}
+
+app.Run();
+
+-	Also add this namespace at the top of Program.cs:
+
+using StudentManagement.Data;
+
+Step-6: Create SQL Server Database
+-	Open Package Manager Console
+-	Run:
+
+Add-Migration InitialCreate
+
+-	Then:
+
+Update-Database
+
+Step-7: Add [Authorize] Before Controller To  Protect  it by middleware
+namespace StudentManagement.Controllers
+{
+    [Authorize]
+    public class StudentsController : Controller
+    {
+
+Step-8: To Logout from Admin Panel
+<a asp-controller="Account"
+   asp-action="Logout"
+   class="btn btn-danger mb-3">
+    Logout
+</a>
+
+
+
+
