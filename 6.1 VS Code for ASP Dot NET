@@ -1,1 +1,80 @@
 ///////VS Code for ASP Dot NET/////////////
+
+
+Install VS Code extensions for ASP.NET
+------------------------------------------------
+Open VS Code → Extensions (Ctrl + Shift + X).
+
+Step-1: Install these extensions:
+------------------------------------------------
+Extension	                | Purpose
+----------------------------------------------
+C# Dev Kit	              | C# development
+C#	                      | C# language support
+C# Extensions	            | C# productivity
+SQL Server (mssql)	      | SQL Server connection and queries
+NuGet Gallery	            | Browse NuGet packages
+REST Client	              | Test Web API endpoints
+
+Step-2: Verify your .NET installation
+----------------------------------------------
+-	Open VS Code → Terminal → New Terminal.
+-	Run:   
+    dotnet –version
+
+-	Then:
+    dotnet --list-sdks
+
+If you see an installed SDK version, your .NET development environment is ready.
+
+Step-3: You can also test C# in Terminal
+----------------------------------------------
+mkdir CSharpPractice
+cd CSharpPractice
+
+dotnet new console
+code .
+
+
+Step-5: Open Program.cs and write
+----------------------------------------------
+Console.WriteLine("Hello World!");
+
+Console.WriteLine("Welcome to C# Development");
+
+
+Step-5: Run in Terminal
+----------------------------------------------
+	dotnet run
+
+if you see below output result, then it is ok
+Hello World!
+Welcome to C# Development
+
+
+ASP.NET Core MVC development in VS Code
+----------------------------------------------
+Step 1: Create the project
+-	Open a terminal:
+
+mkdir AspNetProjects          
+cd AspNetProjects             
+dotnet new mvc -n StudentManagement           //to create new asp.net web project
+
+-	Open the project:
+
+cd StudentManagement
+code .
+
+ 
+
+-	Develop the website
+
+-	Run the website:
+Open Terminal and run below command
+
+		dotnet watch run
+
+The terminal will display a local URL, usually something like: https://localhost:7000
+
+
