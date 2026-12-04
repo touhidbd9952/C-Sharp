@@ -1,1 +1,1002 @@
 //////ASP dot net Web Project Guide Line//////////
+
+ASP.NET Core MVC with C# and SQL Server CRUD application
+ 
+//////Student Management System//////
+1.	Insert a new student.
+2.	Display all students.
+3.	View individual student details.
+4.	Edit student information.
+5.	Update student information.
+6.	Delete a student.
+7.	Store all information in SQL Server.
+
+///////Laravel vs ASP.NET Core MVC//////////
+
+First, understand how Laravel concepts relate to ASP.NET.
+-----------------------------------------------------------
+Laravel (PHP)	            |   ASP.NET Core MVC (C#)
+Laravel Framework	        |   ASP.NET Core
+PHP	                      |   C#
+Route definitions	        |   Controller routing
+Controller	              |   Controller
+Eloquent Model	          |   Entity Framework Core Model
+Blade Template	          |   Razor View (.cshtml)
+Migration	                |   EF Core Migration
+Eloquent ORM	            |   Entity Framework Core
+.env	                    |   appsettings.json
+artisan serve	            |   dotnet run
+Middleware	              |   Middleware
+
+ASP.NET Core MVC architecture:
+ 
+//////Create the ASP.NET Core MVC project//////
+------------------------------------
+- Open Visual Studio 2022.
+- Follow these steps:
+1.	Click Create a new project.
+2.	Search for ASP.NET Core Web App (Model-View-Controller).
+3.	Select the MVC project template.
+4.	Click Next.
+ 
+//////project  structure://////
+------------------------------------
+StudentCrud/
+│
+├── Controllers (for route and controller)/
+│   └── HomeController.cs
+│
+├── Models/
+|	└── Student
+│
+├── Views/
+│   ├── Home/
+│   └── Shared/
+|   └── Students/
+|	 └──Index.cshtml
+|	 └──Create.cshtml
+|	 └──Edit.cshtml
+|	 └──Details.cshtml
+|	 └──Delete.cshtml
+
+│
+├── Data/
+|    └──ApplicationDbContext.cs
+|
+├── wwwroot/
+│   └── uploads/
+│       └── students/
+│       │    ├── image1.jpg
+│       │    └── image2.png
+│   	│
+│   	├── css/
+│   	├── js/
+│   	└── lib/
+|
+│
+├── appsettings.json (.env for database connection and others)
+│
+└── Program.cs (config file)
+
+//////To communicate with the database//////
+-------------------------------------------
+-	Open Visual Studio
+-	Tools → NuGet Package Manager → Package Manager Console  and below Execute these commands one by one
+	Install-Package Microsoft.EntityFrameworkCore.SqlServer -Version 8.0.22
+
+	Install-Package Microsoft.EntityFrameworkCore.Tools -Version 8.0.22
+
+//////Create the Student Model//////
+------------------------------------------
+-	Right-click the Models folder
+-	Add → Class → Name: Student.cs
+
+Write this code:
+-----------------------------------------
+using System.ComponentModel.DataAnnotations;
+
+namespace StudentCrud.Models
+{
+    public class Student
+    {
+        public int Id { get; set; }
+
+        [Required(ErrorMessage = "Name is required")]
+        [StringLength(100)]
+        public string Name { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email address")]
+        [StringLength(150)]
+        public string Email { get; set; } = string.Empty;
+
+        [StringLength(20)]
+        public string? Phone { get; set; }
+
+        [StringLength(250)]
+        public string? Address { get; set; }
+    }
+}
+
+//////Create the Database Context//////
+-------------------------------------
+-	Create a folder :  Data (DbContext manages communication between your application and SQL Server)
+-	Inside it, create a file name  ApplicationDbContext.cs
+
+Copy and paste below code:
+-------------------------------------
+using Microsoft.EntityFrameworkCore;
+using StudentCrud.Models;
+
+namespace StudentCrud.Data
+{
+    public class ApplicationDbContext : DbContext
+    {
+        public ApplicationDbContext(
+            DbContextOptions<ApplicationDbContext> options)
+            : base(options)
+        {
+        }
+
+        public DbSet<Student> Students { get; set; }
+    }
+}
+
+Configure SQL Server Connection
+-------------------------------------
+-	Open appsettings.json and copy and paste below code
+
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=StudentCrudDB;Trusted_Connection=True;TrustServerCertificate=True;"
+  },
+
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+
+  "AllowedHosts": "*"
+}
+//This example uses SQL Server LocalDB.
+//If you use SQL Server Express, you can replace the server name with:
+Server=.\SQLEXPRESS;
+
+Register Database Context in Program.cs (like .env and config/database.ph of laravel)
+-------------------------------------
+-	Open Program.cs
+-	Replace its content with:
+
+using Microsoft.EntityFrameworkCore;
+using StudentCrud.Data;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Register MVC services
+builder.Services.AddControllersWithViews();
+
+// Register SQL Server Database
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+    )
+);
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+
+app.UseRouting();
+
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}"
+);
+
+app.Run();
+
+Create the Database Using Migration
+-------------------------------------
+Now we will create the SQL Server database and Students table.
+-	Tools → NuGet Package Manager → Package Manager Console  and type two command one by one
+
+	Add-Migration InitialCreate    	(enter)
+	Update-Database		(enter)
+
+
+Above command will create:
+-------------------------------------
+•	Database: StudentCrudDB
+•	Table: Students
+•	Primary key: Id
+•	Other columns: Name, Email, Phone, Address
+
+
+
+Create StudentsController
+-------------------------------------
+In ASP.NET:
+1.	Right-click the Controllers folder.
+2.	Select Add → Controller.
+3.	Select MVC Controller - Empty.
+4.	Name it StudentsController.cs.
+Add the following code:
+
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using StudentCrud.Data;
+using StudentCrud.Models;
+
+namespace StudentCrud.Controllers
+{
+    public class StudentsController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+
+        public StudentsController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        //////// Display all students////////////////////////////////////////////////
+        public async Task<IActionResult> Index()
+        {
+     //in Laravel $students = Student::all();
+
+     var students = await _context.Students.ToListAsync(); 
+            return View(students);
+        }
+
+        // DETAILS: Display one student
+        public async Task<IActionResult> Details(int id)
+        {
+            var student = await _context.Students
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (student == null)
+            {
+                return NotFound();
+            }
+
+            return View(student);
+        }
+
+        ////////Show  CREATE  form////////////////////////////////////////////////
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        ////////Save new student////////////////////////////////////////////////
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Student student)
+        {
+            if (ModelState.IsValid)
+            {
+	//in laravel Student::create($request->all());
+
+                _context.Students.Add(student);
+                await 
+_context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(student);
+        }
+
+        //////// Show Edit form Page with data////////////////////////////////////////////////
+        public async Task<IActionResult> Edit(int id)
+        {
+	//in Laravel   $student = Student::find($id);
+
+            var student = await _context.Students.FindAsync(id);
+
+            if (student == null)
+            {
+                return NotFound();
+            }
+
+            return View(student);
+        }
+
+        //////// UPDATE  student information////////
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Student student)
+        {
+            if (id != student.Id)
+            {
+                return NotFound();
+            }
+
+            if (ModelState.IsValid)
+            {
+	//in Laravel $student->update($request->all());
+
+                _context.Students.Update(student);
+
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(student);
+        }
+
+        //////// Show DELETE  confirmation page////////////////////////////////////////////////
+        public async Task<IActionResult> Delete(int id)
+        {
+            var student = await _context.Students
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (student == null)
+            {
+                return NotFound();
+            }
+
+            return View(student);
+        }
+
+        //////// DELETE a student information////////////////////////////////////////////////
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+	//in Laravel $student->delete();
+
+            var student = await _context.Students.FindAsync(id);
+
+            if (student != null)
+            {
+                _context.Students.Remove(student);
+
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+    }
+}
+
+Create Views
+-------------------------------------
+-	Right-click Views → Add → New Folder → Students.
+-	Under “Students”
+Right-click on Students/Index.cshtml
+Right-click on Students/Create.cshtml
+Right-click on Students/Edit.cshtml
+Right-click on Students/Details.cshtml
+Right-click on Students/ Delete.cshtml
+
+It look like below,
+-------------------------------------
+
+Views/
+   Students/
+      Index.cshtml
+      Create.cshtml
+      Edit.cshtml
+      Details.cshtml
+      Delete.cshtml
+
+Views/Students/Index.cshtml :
+-------------------------------------
+
+@model IEnumerable<StudentCrud.Models.Student>
+
+@{
+    ViewData["Title"] = "Student List";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between mb-3">
+
+        <h2>Student List</h2>
+
+        <a asp-action="Create"
+           class="btn btn-primary">
+            Add New Student
+        </a>
+
+    </div>
+
+    <table class="table table-bordered table-striped">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        @foreach (var student in Model)
+        {
+            <tr>
+                <td>@student.Id</td>
+                <td>@student.Name</td>
+                <td>@student.Email</td>
+                <td>@student.Phone</td>
+                <td>@student.Address</td>
+
+                <td>
+                    <a asp-action="Details"
+                       asp-route-id="@student.Id"
+                       class="btn btn-info btn-sm">
+                        View
+                    </a>
+
+                    <a asp-action="Edit"
+                       asp-route-id="@student.Id"
+                       class="btn btn-warning btn-sm">
+                        Edit
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@student.Id"
+                       class="btn btn-danger btn-sm">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+        }
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+Views/Students/Create.cshtml
+-------------------------------------
+
+@model StudentCrud.Models.Student
+
+@{
+    ViewData["Title"] = "Create Student";
+}
+
+<div class="container mt-4">
+
+    <h2>Add New Student</h2>
+
+    <form asp-action="Create" method="post">
+
+        <div asp-validation-summary="All"
+             class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+
+            <input asp-for="Name" class="form-control" />
+
+            <span asp-validation-for="Name"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+
+            <input asp-for="Email" class="form-control" />
+
+            <span asp-validation-for="Email"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Phone" class="form-label"></label>
+
+            <input asp-for="Phone" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Address" class="form-label"></label>
+
+            <textarea asp-for="Address"
+                      class="form-control"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Save Student
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Back
+        </a>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+
+Views/Students/Edit.cshtml
+-------------------------------------
+
+
+@model StudentCrud.Models.Student
+
+@{
+    ViewData["Title"] = "Edit Student";
+}
+
+<div class="container mt-4">
+
+    <h2>Edit Student</h2>
+
+    <form asp-action="Edit" method="post">
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="All"
+             class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Phone" class="form-label"></label>
+            <input asp-for="Phone" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Address" class="form-label"></label>
+            <textarea asp-for="Address"
+                      class="form-control"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Update Student
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Back
+        </a>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+
+Views/Students/Details.cshtml
+-------------------------------------
+
+@model StudentCrud.Models.Student
+
+<div class="container mt-4">
+
+    <h2>Student Details</h2>
+
+    <table class="table table-bordered">
+
+        <tr>
+            <th>ID</th>
+            <td>@Model.Id</td>
+        </tr>
+
+        <tr>
+            <th>Name</th>
+            <td>@Model.Name</td>
+        </tr>
+
+        <tr>
+            <th>Email</th>
+            <td>@Model.Email</td>
+        </tr>
+
+        <tr>
+            <th>Phone</th>
+            <td>@Model.Phone</td>
+        </tr>
+
+        <tr>
+            <th>Address</th>
+            <td>@Model.Address</td>
+        </tr>
+
+    </table>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Back to List
+    </a>
+
+</div>
+
+
+Views/Students/Delete.cshtml
+-------------------------------------
+
+@model StudentCrud.Models.Student
+
+<div class="container mt-4">
+
+    <h2>Delete Student</h2>
+
+    <div class="alert alert-warning">
+        Are you sure you want to delete this student?
+    </div>
+
+    <p><strong>Name:</strong> @Model.Name</p>
+    <p><strong>Email:</strong> @Model.Email</p>
+    <p><strong>Phone:</strong> @Model.Phone</p>
+
+    <form asp-action="Delete" method="post">
+
+        <input type="hidden" asp-for="Id" />
+
+        <button type="submit" class="btn btn-danger">
+            Yes, Delete
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+
+
+Note: The MVC project template normally includes the Bootstrap files and Razor validation scripts. Keep its existing _ViewImports.cshtml and _Layout.cshtml files. _ViewImports.cshtml should include:
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+
+Run Your Application
+-------------------------------------
+
+-	Press F5 or click the green Run button in Visual Studio (application will open in the browser)
+-	Navigate to : https://localhost:xxxx/Students
+ 
+
+
+
+Helpful Queries
+-------------------------------------
+1. Basic SELECT Queries
+Assume our database table is Students.
+1. Get all students
+ASP.NET Core:
+var students = await _context.Students
+    .ToListAsync();
+Laravel:
+$students = Student::all();
+
+2. Find student by ID
+var student = await _context.Students
+    .FindAsync(1);
+Laravel:
+$student = Student::find(1);
+
+3. Get first student
+var student = await _context.Students
+    .FirstOrDefaultAsync();
+Laravel:
+$student = Student::first();
+
+4. Find by name
+var student = await _context.Students
+    .FirstOrDefaultAsync(s => s.Name == "Rahim");
+Laravel:
+$student = Student::where('name', 'Rahim')->first();
+
+5. Search using Contains
+var students = await _context.Students
+    .Where(s => s.Name.Contains("Rahim"))
+    .ToListAsync();
+Laravel:
+$students = Student::where('name', 'like', '%Rahim%')
+    ->get();
+
+6. Search using StartsWith
+var students = await _context.Students
+    .Where(s => s.Name.StartsWith("Ra"))
+    .ToListAsync();
+Laravel:
+$students = Student::where('name', 'like', 'Ra%')
+    ->get();
+
+7. Search using EndsWith
+var students = await _context.Students
+    .Where(s => s.Name.EndsWith("im"))
+    .ToListAsync();
+Laravel:
+$students = Student::where('name', 'like', '%im')
+    ->get();
+
+2. WHERE Conditions
+8. Equal to
+var students = await _context.Students
+    .Where(s => s.Name == "Rahim")
+    .ToListAsync();
+
+9. Not equal to
+var students = await _context.Students
+    .Where(s => s.Name != "Rahim")
+    .ToListAsync();
+
+10. Multiple AND conditions
+var students = await _context.Students
+    .Where(s => s.Name == "Rahim" && s.Email == "rahim@gmail.com")
+    .ToListAsync();
+Laravel:
+Student::where('name', 'Rahim')
+    ->where('email', 'rahim@gmail.com')
+    ->get();
+
+11. Multiple OR conditions
+var students = await _context.Students
+    .Where(s => s.Name == "Rahim" || s.Name == "Karim")
+    .ToListAsync();
+Laravel:
+Student::where('name', 'Rahim')
+    ->orWhere('name', 'Karim')
+    ->get();
+
+12. NOT condition
+var students = await _context.Students
+    .Where(s => !(s.Name == "Rahim"))
+    .ToListAsync();
+
+13. Multiple search keywords
+var students = await _context.Students
+    .Where(s => s.Name.Contains("Rahim")
+             || s.Name.Contains("Karim"))
+    .ToListAsync();
+
+3. ORDER BY Queries
+14. Ascending order (A to Z)
+var students = await _context.Students
+    .OrderBy(s => s.Name)
+    .ToListAsync();
+Laravel:
+Student::orderBy('name', 'asc')->get();
+
+15. Descending order (Z to A)
+var students = await _context.Students
+    .OrderByDescending(s => s.Name)
+    .ToListAsync();
+Laravel:
+Student::orderBy('name', 'desc')->get();
+
+16. Order by multiple columns
+var students = await _context.Students
+    .OrderBy(s => s.Name)
+    .ThenByDescending(s => s.Id)
+    .ToListAsync();
+Laravel:
+Student::orderBy('name')
+    ->orderByDesc('id')
+    ->get();
+
+4. LIMIT, SKIP and PAGINATION
+17. Get only 5 students
+var students = await _context.Students
+    .Take(5)
+    .ToListAsync();
+Laravel:
+Student::limit(5)->get();
+
+18. Skip first 5 students
+var students = await _context.Students
+    .Skip(5)
+    .ToListAsync();
+Laravel:
+Student::skip(5)->get();
+
+19. Pagination (10 records per page)
+int page = 2;
+int pageSize = 10;
+
+var students = await _context.Students
+    .OrderBy(s => s.Id)
+    .Skip((page - 1) * pageSize)
+    .Take(pageSize)
+    .ToListAsync();
+Laravel:
+Student::paginate(10);
+
+5. COUNT, SUM, MIN, MAX and AVERAGE
+These are very useful for dashboards and reports.
+20. Count total students
+var totalStudents = await _context.Students
+    .CountAsync();
+Laravel:
+$totalStudents = Student::count();
+
+21. Check whether students exist
+bool exists = await _context.Students
+    .AnyAsync(s => s.Name == "Rahim");
+Laravel:
+$exists = Student::where('name', 'Rahim')->exists();
+
+22. Check whether no students exist
+bool noStudents = !await _context.Students.AnyAsync();
+
+23. Count students matching a condition
+var total = await _context.Students
+    .CountAsync(s => s.Name.Contains("Rahim"));
+
+24. Get the highest student ID
+var maxId = await _context.Students
+    .MaxAsync(s => (int?)s.Id);
+
+25. Get the lowest student ID
+var minId = await _context.Students
+    .MinAsync(s => (int?)s.Id);
+
+6. SELECT Specific Columns
+Suppose you only need student names and emails, not all columns.
+26. Select specific columns
+var students = await _context.Students
+    .Select(s => new
+    {
+        s.Name,
+        s.Email
+    })
+    .ToListAsync();
+Laravel:
+Student::select('name', 'email')->get();
+
+27. Select specific columns with a custom name
+var students = await _context.Students
+    .Select(s => new
+    {
+        StudentName = s.Name,
+        StudentEmail = s.Email
+    })
+    .ToListAsync();
+
+28. Get distinct values
+var names = await _context.Students
+    .Select(s => s.Name)
+    .Distinct()
+    .ToListAsync();
+Laravel:
+Student::distinct()->pluck('name');
+
+7. Advanced WHERE Queries
+29. Search multiple IDs using Contains
+int[] ids = { 1, 2, 3, 5 };
+
+var students = await _context.Students
+    .Where(s => ids.Contains(s.Id))
+    .ToListAsync();
+Laravel:
+Student::whereIn('id', [1, 2, 3, 5])->get();
+
+30. Search records not in selected IDs
+int[] ids = { 1, 2, 3 };
+
+var students = await _context.Students
+    .Where(s => !ids.Contains(s.Id))
+    .ToListAsync();
+Laravel:
+Student::whereNotIn('id', [1, 2, 3])->get();
+
+31. Between two IDs
+var students = await _context.Students
+    .Where(s => s.Id >= 5 && s.Id <= 20)
+    .ToListAsync();
+Laravel:
+Student::whereBetween('id', [5, 20])->get();
+
+32. Filter records with a non-null phone
+var students = await _context.Students
+    .Where(s => s.Phone != null)
+    .ToListAsync();
+
+33. Filter records with a null phone
+var students = await _context.Students
+    .Where(s => s.Phone == null)
+    .ToListAsync();
+
+8. INSERT, UPDATE and DELETE
+34. Insert one student
+var student = new Student
+{
+    Name = "Rahim",
+    Email = "rahim@gmail.com",
+    Phone = "01700000000",
+    Address = "Dhaka"
+};
+
+_context.Students.Add(student);
+
+await _context.SaveChangesAsync();
+
+
+35. Insert multiple students
+var students = new List<Student>
+{
+    new Student
+    {
+        Name = "Rahim",
+        Email = "rahim@gmail.com"
+    },
+    new Student
+    {
+        Name = "Karim",
+        Email = "karim@gmail.com"
+    }
+};
+
+_context.Students.AddRange(students);
+
+await _context.SaveChangesAsync();
+
+
+36. Update student
+var student = await _context.Students.FindAsync(1);
+
+if (student != null)
+{
+    student.Name = "Updated Rahim";
+    student.Email = "updated@gmail.com";
+
+    await _context.SaveChangesAsync();
+}
+
+
+37. Delete student
+var student = await _context.Students.FindAsync(1);
+
+if (student != null)
+{
+    _context.Students.Remove(student);
+
+    await _context.SaveChangesAsync();
+}
+
+
+38. Delete multiple students
+var students = await _context.Students
+    .Where(s => s.Id > 100)
+    .ToListAsync();
+
+_context.Students.RemoveRange(students);
+
+await _context.SaveChangesAsync();
+
+
+
+
