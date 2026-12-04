@@ -1,1 +1,180 @@
 ///////Pagination in ASP////////////////
+
+Pagination in ASP.NET
+--------------------------------------------------------------------------
+
+Step-1: ViewModels
+-------------------------------------------
+-	Create a folder named ViewModels for pagination
+-	Create a file named  PaginatedList.cs and copy paste below code
+Using Microsoft.EntityFrameworkCore;
+
+namespace YourProject.ViewModels
+{
+    public class PaginatedList<T> : List<T>
+    {
+        public int PageIndex { get; private set; }
+        public int TotalPages { get; private set; }
+        public int TotalRecords { get; private set; }
+
+        public bool HasPreviousPage => PageIndex > 1;
+
+        public bool HasNextPage => PageIndex < TotalPages;
+
+        public PaginatedList(
+            List<T> items,
+            int count,
+            int pageIndex,
+            int pageSize)
+        {
+            TotalRecords = count;
+            PageIndex = pageIndex;
+
+            TotalPages = (int)Math.Ceiling(
+                count / (double)pageSize
+            );
+
+            AddRange(items);
+        }
+
+        public static async Task<PaginatedList<T>> CreateAsync(
+            IQueryable<T> source,
+            int pageIndex,
+            int pageSize)
+        {
+            int count = await source.CountAsync();
+
+            var items = await source
+                .Skip((pageIndex - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return new PaginatedList<T>(
+                items,
+                count,
+                pageIndex,
+                pageSize
+            );
+        }
+    }
+}
+
+
+Step-2: Controller
+-------------------------------------------
+-	Go to Controller – Controllers/StudentsController.cs
+
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using YourProject.Data;
+using YourProject.ViewModels;
+
+public class StudentsController : Controller
+{
+    private readonly ApplicationDbContext _context;
+
+    public StudentsController(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<IActionResult> Index(int page = 1)
+    {
+        int pageSize = 10;
+
+        var studentsQuery = _context.Students
+            .AsNoTracking()
+            .OrderBy(s => s.Id);
+
+        var students = await PaginatedList<Student>.CreateAsync(
+            studentsQuery,
+            page,
+            pageSize
+        );
+
+        return View(students);
+    }
+}
+
+
+Step-3: View
+-------------------------------------------
+-	Go to View  and open  Views/Students/Index.cshtml
+
+@model YourProject.ViewModels.PaginatedList<YourProject.Models.Student>
+
+<h2>Student List</h2>
+
+<table class="table table-bordered table-striped">
+
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach (var student in Model)
+        {
+            <tr>
+                <td>@student.Id</td>
+                <td>@student.Name</td>
+                <td>@student.Email</td>
+
+                <td>
+                    <a href="/Students/Edit/@student.Id"
+                       class="btn btn-primary btn-sm">
+                        Edit
+                    </a>
+                </td>
+            </tr>
+        }
+
+    </tbody>
+
+</table>
+
+
+-	Add this below code after table  in Index.cshtml for pagination
+-------------------------------------------
+
+<div class="d-flex justify-content-center">
+
+    @if (Model.HasPreviousPage)
+    {
+        <a asp-action="Index"
+           asp-route-page="@(Model.PageIndex - 1)"
+           class="btn btn-outline-primary mx-1">
+            Previous
+        </a>
+    }
+
+    @for (int i = 1; i <= Model.TotalPages; i++)
+    {
+        <a asp-action="Index"
+           asp-route-page="@i"
+           class="btn @(i == Model.PageIndex
+               ? "btn-primary"
+               : "btn-outline-primary") mx-1">
+
+            @i
+
+        </a>
+    }
+
+    @if (Model.HasNextPage)
+    {
+        <a asp-action="Index"
+           asp-route-page="@(Model.PageIndex + 1)"
+           class="btn btn-outline-primary mx-1">
+            Next
+        </a>
+    }
+
+</div>
+
+
