@@ -25,9 +25,14 @@ StudentManagement/
 │   │   └── Delete.cshtml
 │   │
 │   ├── Shared/
-│   │   ├── _Layout.cshtml
+│   │   ├── _FrontendLayout.cshtml
+│   │   ├── _AdminLayout.cshtml
 │   │   ├── _Header.cshtml
-│   │   └── _Footer.cshtml
+│   │   ├── _Footer.cshtml
+│   │   │
+│   │   ├── _FrontendHeader.cshtml
+│   │   ├── _AdminHeader.cshtml
+│   │   └── _AdminSidebar.cshtml
 |   |
 │   └── _ViewImports.cshtml
 │
