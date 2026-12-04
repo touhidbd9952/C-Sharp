@@ -1,1 +1,257 @@
 ///////Master and Subpage in ASP dot net Web//////////////
+
+Master and Subpage  (5 Steps)
+MyProject
+│
+├── Controllers
+│   └── HomeController.cs
+│
+├── Models
+│
+├── Views
+│   │
+│   ├── Shared
+│   │   ├── _Layout.cshtml
+│   │   ├── _Header.cshtml
+│   │   └── _Footer.cshtml
+│   │
+│   └── Home
+│       ├── Index.cshtml
+│       ├── About.cshtml
+│       └── Contact.cshtml
+│
+├── wwwroot
+│   ├── css
+│   ├── js
+│   └── images
+│
+└── Program.cs
+
+Step-1: Master Page, Header Page, Footer Page
+--------------------------------------------------
+-	Create a file in Views/Shared  named  _Layout.cshtml (master page)
+-	Create a file in Views/Shared  named  _Header.cshtml
+-	Create a file in Views/Shared  named  _Footer.cshtml
+
+Create Master Page (_Layout.cshtml)
+--------------------------------------------------
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>@ViewData["Title"] - My Website</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body>
+
+    <!-- Header -->
+    <partial name="_Header" />
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+
+        @RenderBody()
+
+    </div>
+
+    <!-- Footer -->
+    <partial name="_Footer" />
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="~/js/site.js"></script>
+
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>
+
+
+Create Header (_Header.cshtml)
+--------------------------------------------------
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+
+        <a class="navbar-brand" href="/">My Website</a>
+
+        <ul class="navbar-nav">
+
+            <li class="nav-item">
+                <a class="nav-link" href="/">Home</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="/Home/About">About</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="/Home/Contact">Contact</a>
+            </li>
+
+        </ul>
+    </div>
+</nav>
+
+Create Footer (_Footer.cshtml)
+--------------------------------------------------
+<footer class="bg-dark text-white text-center p-3 mt-5">
+    <p>Copyright © 2026 My Website</p>
+</footer>
+
+
+
+Step-2: Create subpages   Views/Home/Index.cshtml
+--------------------------------------------------
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<h2>Welcome to Home Page</h2>
+
+<p>This is my home page content.</p>
+
+<div class="alert alert-success">
+    Welcome to ASP.NET Core MVC!
+</div>
+
+@section Scripts {
+    <script>
+        ….your page script type here
+    </script>
+}
+
+
+Views/Home/About.cshtml
+--------------------------------------------------
+
+@{
+    ViewData["Title"] = "About";
+}
+
+<h2>About Us</h2>
+
+<p>This is About Us page content.</p>
+@section Scripts {
+    <script>
+        ….your page script type here
+    </script>
+}
+
+
+
+Views/Home/Contact.cshtml
+--------------------------------------------------
+
+@{
+    ViewData["Title"] = "Contact";
+}
+
+<h2>Contact Us</h2>
+
+<p>This is Contact page content.</p>
+
+@section Scripts {
+    <script>
+        ….your page script type here
+    </script>
+}
+
+
+
+Step-3: Configure master page in  _ViewStart.cshtml
+--------------------------------------------------
+	This tells that all views should use _Layout.cshtml as master page.
+
+-	Create a file named   _ViewStart.cshtml inside the Views folder 
+-	Open _ViewStart.cshtml , copy and paste below code
+
+@{
+    Layout = "_Layout";
+}
+
+Step-4: Create HomeController.cs
+--------------------------------------------------
+
+using Microsoft.AspNetCore.Mvc;
+
+namespace MyProject.Controllers
+{
+    public class HomeController : Controller
+    {
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+        public IActionResult About()
+        {
+            return View();
+        }
+
+        public IActionResult Contact()
+        {
+            return View();
+        }
+    }
+}
+
+
+Step-5: Configure routing in Program.cs
+--------------------------------------------------
+
+app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
+
+
+
+Now run your application:
+-	In terminal, type:
+
+	  dotnet watch run
+
+
+
+
+////////For navigation, you can code below way:///////////////////
+--------------------------------------------------
+
+<a asp-controller="Home"
+   asp-action="Index">Home</a>
+
+<a asp-controller="Home"
+   asp-action="About">About</a>
+
+<a asp-controller="Home"
+   asp-action="Contact">Contact</a>
+
+
+
+///////Laravel vs ASP.NET Core MVC///////////////////////////////////////
+Laravel Blade	                      |  ASP.NET Core MVC
+------------------------------------------------------------------------------
+layouts/master.blade.php	          |  Views/Shared/_Layout.cshtml
+@extends('layouts.master')	        |  Layout = "_Layout";
+@section('content')	                |  @RenderBody()
+@yield('content')	                  |  @RenderBody()
+@include('header')	                |  <partial name="_Header" />
+@include('footer')	                |  <partial name="_Footer" />
+@section('scripts')	                |  @section Scripts
+@yield('scripts')	                  |  @RenderSection("Scripts")
+
+•	_Layout.cshtml = master page.
+•	@RenderBody() =  subpage load.
+•	.cshtml files = subpage file
+
+ASP.NET Core MVC concepts:
+--------------------------------------------
+1.	_Layout.cshtml — Master page.
+2.	@RenderBody() — Dynamic subpage load.
+3.	.cshtml files = subpage file like Index.cshtml
+4.	_ViewStart.cshtml — Default layout configuration.
+5.	<partial> — Reusable components like <partial name="_Footer" />
+6.	@section and @RenderSectionAsync() — Page-specific CSS and JavaScript.
+
+
+
