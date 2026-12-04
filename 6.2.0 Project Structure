@@ -1,0 +1,44 @@
+
+
+StudentManagement/
+│
+├── Controllers/
+│   ├── HomeController.cs
+│   └── StudentController.cs
+│
+├── Models/
+│   └── Student.cs
+│
+├── Data/
+│   └── ApplicationDbContext.cs
+│
+├── Views/
+│   ├── Home/
+│       ├── Index.cshtml
+│       ├── About.cshtml
+│       └── Contact.cshtml
+|
+│   ├── Student/
+│   │   ├── Index.cshtml
+│   │   ├── Create.cshtml
+│   │   ├── Edit.cshtml
+│   │   └── Delete.cshtml
+│   │
+│   ├── Shared/
+│   │   ├── _Layout.cshtml
+│   │   ├── _Header.cshtml
+│   │   └── _Footer.cshtml
+|   |
+│   └── _ViewImports.cshtml
+│
+├── Migrations/
+│
+├── wwwroot/
+│   ├── css
+│   ├── js
+│   └── images
+│
+├── appsettings.json   (.env)
+├── Program.cs  (config)
+└── StudentManagement.csproj
+
