@@ -14,10 +14,10 @@ StudentManagement/
 │
 ├── Views/
 │   ├── Home/
-│       ├── Index.cshtml
-│       ├── About.cshtml
-│       └── Contact.cshtml
-|
+│   |    ├── Index.cshtml
+│   |    ├── About.cshtml
+│   |    └── Contact.cshtml
+|   |
 │   ├── Student/
 │   │   ├── Index.cshtml
 │   │   ├── Create.cshtml
