@@ -1,1 +1,68 @@
 ///////Breakpoint/////////////////
+Breakpoint:
+What is a Breakpoint?
+ধরুন, আপনার Inventory Management System-এ Product Save করার জন্য নিচের কোডটি লিখেছেন।
+
+private void btnSave_Click(object sender, EventArgs e)
+{
+    string productName = txtProductName.Text;
+    decimal price = Convert.ToDecimal(txtPrice.Text);
+    int quantity = Convert.ToInt32(txtQuantity.Text);
+    decimal total = price * quantity;
+    MessageBox.Show("Product Saved Successfully!");
+}
+
+ধরুন, এখানে কোনো সমস্যা হচ্ছে। আপনি বুঝতে পারছেন না কোন লাইনে Error হচ্ছে।
+এখন Breakpoint ব্যবহার করে প্রতিটি লাইন পরীক্ষা করতে পারবেন।
+How to Set a Breakpoint
+ 
+
+Visual Studio 2022-এ Breakpoint সেট করার নিয়ম:
+--------------------------------------------------
+1.	আপনার C# Project Open করুন।
+2.	যে .cs ফাইলে Error খুঁজতে চান সেটি Open করুন।
+3.	যে লাইনে Debug করতে চান, সেই লাইনের বাম পাশে ক্লিক করুন।
+4.	একটি লাল (Red) Circle দেখতে পাবেন।
+5.	এটিই Breakpoint।
+
+Shortcut: নির্দিষ্ট লাইনে Cursor রেখে F9 চাপুন।
+How to Debug Your Application
+ 
+
+ 
+
+Understand Step Over (F10)
+ধরুন আপনার কোড:
+ 
+এখন int price = 100; লাইনে Breakpoint দিন।
+তারপর F5 চাপুন।
+Program ওই লাইনে এসে থেমে যাবে।
+এখন F10 চাপলে এক লাইন করে সামনে যাবে।
+আপনি দেখতে পারবেন:
+•	price = 100
+•	quantity = 5
+•	total = 500
+
+How to Check Variable Values
+ 
+Debugging করার সময় Variable-এর Value দেখার জন্য:
+Method 1: Mouse Hover
+কোনো Variable-এর উপর Mouse রাখুন। তার Value দেখতে পাবেন।
+Method 2: Locals Window
+Visual Studio Menu:
+Debug → Windows → Locals
+এখানে বর্তমান Method-এর Variables দেখতে পারবেন।
+
+Method 3: Watch Window
+1.	Variable নির্বাচন করুন।
+2.	Right Click করুন।
+3.	Add Watch নির্বাচন করুন।
+অথবা:
+Debug → Windows → Watch → Watch 1
+এখানে নির্দিষ্ট Variable-এর Value পর্যবেক্ষণ করতে পারবেন।
+Find Errors Using Try-Catch
+Breakpoint ছাড়াও Error ধরার জন্য Try-Catch ব্যবহার করতে পারেন।
+ 
+
+এখানে ভুল Input দিলে Catch Block Error Message দেখাবে।
+
