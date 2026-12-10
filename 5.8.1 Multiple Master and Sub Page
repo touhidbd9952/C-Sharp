@@ -1,0 +1,168 @@
+///////Views/Shared/_FrontendLayout.cshtml
+- <title>@ViewData["Title"] - Student Management</title>
+- <partial name="_FrontendHeader" />
+- <div class="container mt-4"> @RenderBody() </div>
+- <partial name="_Footer" />
+- @await RenderSectionAsync("Scripts", required: false)
+
+///////Views/Shared/_AdminLayout.cshtml
+- <title>@ViewData["Title"] - Admin Panel</title>
+- <partial name="_AdminHeader" />
+- <div class="col-md-10 p-4"> @RenderBody() </div>
+- @await RenderSectionAsync("Scripts", required: false)
+
+///////Views/Shared/_FrontendHeader.cshtml    ////fontend navbar
+- <a class="nav-link" asp-controller="Home" asp-action="Index"> Home </a>
+- <a class="nav-link" asp-controller="Home" asp-action="About"> About </a>
+- <a class="nav-link" asp-controller="Home" asp-action="Contact"> Contact </a>
+
+///////Views/Shared/_AdminHeader.cshtml
+- <a class="navbar-brand" href="/Student/Index"> Admin Panel </a>
+
+///////Views/Shared/_AdminSidebar.cshtml
+- <li class="nav-item">
+            <a class="nav-link text-white"
+               asp-controller="Student"
+               asp-action="Index">
+                Student List
+            </a>
+        </li>
+ <li class="nav-item">
+            <a class="nav-link text-white"
+               asp-controller="Student"
+               asp-action="Create">
+                Add Student
+            </a>
+        </li>
+
+///////Views/Shared/_Footer.cshtml
+- <footer class="bg-dark text-white text-center p-3 mt-5">
+    <p class="mb-0">
+        Copyright © 2026 Student Management. All Rights Reserved.
+    </p>
+</footer>
+
+///////Connect Frontend Layout with Home Views
+- Create a file: Views/Home/_ViewStart.cshtml
+- type:
+	@{
+    		Layout = "_FrontendLayout";
+	}
+
+- Now all views inside the Views/Home folder will automatically use _FrontendLayout.cshtml
+
+///////Views/Home/Index.cshtml
+- type:
+	@{
+    		ViewData["Title"] = "Home";
+	}
+
+	<h2>Welcome to Student Management</h2>
+
+	<p>This is our frontend home page.</p>
+
+///////Connect Admin Layout with Student Views
+- Create another file: Views/Student/_ViewStart.cshtml
+- type:
+	@{
+    		Layout = "_AdminLayout";
+	}
+
+- Now all views inside the Views/Student folder will automatically use _AdminLayout.cshtml
+
+///////Views/Student/Index.cshtml
+
+@{
+    ViewData["Title"] = "Student List";
+}
+
+<h2>Student List</h2>
+
+<a asp-controller="Student"
+   asp-action="Create"
+   class="btn btn-success mb-3">
+
+    Add New Student
+
+</a>
+
+<table class="table table-bordered">
+
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr>
+            <td>1</td>
+            <td>Rahim</td>
+            <td>rahim@gmail.com</td>
+            <td>
+                <a href="#" class="btn btn-primary">Edit</a>
+                <a href="#" class="btn btn-danger">Delete</a>
+            </td>
+        </tr>
+    </tbody>
+
+</table>
+
+
+
+////////Project Structure/////////////////////////////////////
+
+StudentManagement/
+│
+├── Controllers/
+│   ├── HomeController.cs
+│   └── StudentController.cs
+│
+├── Models/
+│   └── Student.cs
+│
+├── Data/
+│   └── ApplicationDbContext.cs
+│
+├── Views/
+│   ├── Home/
+│   │   ├── Index.cshtml
+│   │   ├── About.cshtml
+│   │   └── Contact.cshtml
+│   │
+│   ├── Student/
+│   │   ├── Index.cshtml
+│   │   ├── Create.cshtml
+│   │   ├── Edit.cshtml
+│   │   └── Delete.cshtml
+│   │
+│   ├── Shared/
+│   │   ├── _FrontendLayout.cshtml
+│   │   ├── _AdminLayout.cshtml
+│   │   ├── _Header.cshtml
+│   │   ├── _Footer.cshtml
+│   │   │
+│   │   ├── _FrontendHeader.cshtml
+│   │   ├── _AdminHeader.cshtml
+│   │   └── _AdminSidebar.cshtml
+│   │
+│   ├── Home/
+│   │   └── _ViewStart.cshtml
+│   │
+│   ├── Student/
+│   │   └── _ViewStart.cshtml
+│   │
+│   └── _ViewImports.cshtml
+│
+├── wwwroot/
+│   ├── css/
+│   ├── js/
+│   └── images/
+│
+├── appsettings.json
+├── Program.cs
+└── StudentManagement.csproj
+
