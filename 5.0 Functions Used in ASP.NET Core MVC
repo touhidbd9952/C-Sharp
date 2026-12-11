@@ -5,22 +5,22 @@ In ASP.NET Core MVC, you will frequently use C# methods, LINQ, Entity Framework 
 
 1. Basic C# functions
 ---------------------------
-Function	                    | Purpose	                  | Example
+Function	                  | Purpose	                    | Example
 -----------------------------------------------------------------
-Console.WriteLine()	          | Display output	          | Console.WriteLine("Hello");
-Convert.ToInt32()	            | Convert to integer	      | Convert.ToInt32("25")
+Console.WriteLine()	          | Display output	            | Console.WriteLine("Hello");
+Convert.ToInt32()	          | Convert to integer	        | Convert.ToInt32("25")
 Convert.ToString()	          | Convert to string	        | Convert.ToString(100)
 int.Parse()	                  | String to integer	        | int.Parse("25")
 int.TryParse()	              | Safely convert to integer	| int.TryParse("25", out int n)
-DateTime.Now	                | Current date and time	    | DateTime.Now
+DateTime.Now	              | Current date and time	    | DateTime.Now
 DateTime.Today	              | Current date	            | DateTime.Today
-string.IsNullOrEmpty()	      | Check empty string	      | string.IsNullOrEmpty(name)
-string.IsNullOrWhiteSpace()	  | Check empty/whitespace	  | string.IsNullOrWhiteSpace(name)
+string.IsNullOrEmpty()	      | Check empty string	        | string.IsNullOrEmpty(name)
+string.IsNullOrWhiteSpace()	  | Check empty/whitespace	    | string.IsNullOrWhiteSpace(name)
 .ToUpper()	                  | Uppercase	                | name.ToUpper()
 .ToLower()	                  | Lowercase	                | name.ToLower()
-.Contains()	                  | Check text	              | name.Contains("Rahim")
+.Contains()	                  | Check text	                | name.Contains("Rahim")
 .Replace()	                  | Replace text	            | name.Replace("A","B")
-.Substring()	                | Extract text	            | name.Substring(0, 3)
+.Substring()	              | Extract text	            | name.Substring(0, 3)
 
 
 2. LINQ/Query functions
@@ -32,24 +32,24 @@ Laravel comparison:
 •	Laravel: first()
 •	ASP.NET: .FirstOrDefaultAsync()
 
-Function	                     | Purpose	                 | Example
+Function	                     | Purpose	                     | Example
 -------------------------------------------------------------------------------------
-Where()	                       | Filter records	           | .Where(s => s.Age > 18)
-Select()	                     | Select specific columns	 | .Select(s => s.Name)
-OrderBy()	                     | Ascending order	         | .OrderBy(s => s.Name)
-OrderByDescending()	           | Descending order	         | .OrderByDescending(s => s.Id)
-ThenBy()	                     | Secondary sorting	       | .ThenBy(s => s.Name)
-FirstOrDefaultAsync()	         | Get first record or null	 | .FirstOrDefaultAsync()
-SingleOrDefaultAsync()	       | Get zero or one record	   | .SingleOrDefaultAsync()
-ToListAsync()	                 | Get all matching records	 | .ToListAsync()
-CountAsync()	                 | Count records	           | .CountAsync()
-AnyAsync()	                   | Check if records exist	   | .AnyAsync()
-SumAsync()	                   | Calculate total	         | .SumAsync(s => s.Salary)
-AverageAsync()	               | Calculate average	       | .AverageAsync(s => s.Marks)
-Skip()	                       | Skip records	             | .Skip(10)
-Take()	                       | Limit records	           | .Take(10)
-Distinct()	                   | Remove duplicates	       | .Distinct()
-GroupBy()	                     | Group records	           | .GroupBy(s => s.Department)
+Where()	                         | Filter records	             | .Where(s => s.Age > 18)
+Select()	                     | Select specific columns	     | .Select(s => s.Name)
+OrderBy()	                     | Ascending order	             | .OrderBy(s => s.Name)
+OrderByDescending()	             | Descending order	             | .OrderByDescending(s => s.Id)
+ThenBy()	                     | Secondary sorting	         | .ThenBy(s => s.Name)
+FirstOrDefaultAsync()	         | Get first record or null	     | .FirstOrDefaultAsync()
+SingleOrDefaultAsync()	         | Get zero or one record	     | .SingleOrDefaultAsync()
+ToListAsync()	                 | Get all matching records	     | .ToListAsync()
+CountAsync()	                 | Count records	             | .CountAsync()
+AnyAsync()	                     | Check if records exist	     | .AnyAsync()
+SumAsync()	                     | Calculate total	             | .SumAsync(s => s.Salary)
+AverageAsync()	                 | Calculate average	         | .AverageAsync(s => s.Marks)
+Skip()	                         | Skip records	                 | .Skip(10)
+Take()	                         | Limit records	             | .Take(10)
+Distinct()	                     | Remove duplicates	         | .Distinct()
+GroupBy()	                     | Group records	             | .GroupBy(s => s.Department)
 
 Example: Student search
 var students = await _context.Students
