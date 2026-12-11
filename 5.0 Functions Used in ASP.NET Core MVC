@@ -1,0 +1,296 @@
+Functions Used in ASP.NET Core MVC (C#)
+-------------------------------------------------------
+
+In ASP.NET Core MVC, you will frequently use C# methods, LINQ, Entity Framework Core, ModelState, Controller methods, and built-in framework functions.
+
+1. Basic C# functions
+---------------------------
+Function	                    | Purpose	                  | Example
+-----------------------------------------------------------------
+Console.WriteLine()	          | Display output	          | Console.WriteLine("Hello");
+Convert.ToInt32()	            | Convert to integer	      | Convert.ToInt32("25")
+Convert.ToString()	          | Convert to string	        | Convert.ToString(100)
+int.Parse()	                  | String to integer	        | int.Parse("25")
+int.TryParse()	              | Safely convert to integer	| int.TryParse("25", out int n)
+DateTime.Now	                | Current date and time	    | DateTime.Now
+DateTime.Today	              | Current date	            | DateTime.Today
+string.IsNullOrEmpty()	      | Check empty string	      | string.IsNullOrEmpty(name)
+string.IsNullOrWhiteSpace()	  | Check empty/whitespace	  | string.IsNullOrWhiteSpace(name)
+.ToUpper()	                  | Uppercase	                | name.ToUpper()
+.ToLower()	                  | Lowercase	                | name.ToLower()
+.Contains()	                  | Check text	              | name.Contains("Rahim")
+.Replace()	                  | Replace text	            | name.Replace("A","B")
+.Substring()	                | Extract text	            | name.Substring(0, 3)
+
+
+2. LINQ/Query functions
+Laravel comparison:
+•	Laravel: where()
+•	ASP.NET: .Where()
+•	Laravel: get()
+•	ASP.NET: .ToListAsync()
+•	Laravel: first()
+•	ASP.NET: .FirstOrDefaultAsync()
+
+Function	                     | Purpose	                 | Example
+-------------------------------------------------------------------------------------
+Where()	                       | Filter records	           | .Where(s => s.Age > 18)
+Select()	                     | Select specific columns	 | .Select(s => s.Name)
+OrderBy()	                     | Ascending order	         | .OrderBy(s => s.Name)
+OrderByDescending()	           | Descending order	         | .OrderByDescending(s => s.Id)
+ThenBy()	                     | Secondary sorting	       | .ThenBy(s => s.Name)
+FirstOrDefaultAsync()	         | Get first record or null	 | .FirstOrDefaultAsync()
+SingleOrDefaultAsync()	       | Get zero or one record	   | .SingleOrDefaultAsync()
+ToListAsync()	                 | Get all matching records	 | .ToListAsync()
+CountAsync()	                 | Count records	           | .CountAsync()
+AnyAsync()	                   | Check if records exist	   | .AnyAsync()
+SumAsync()	                   | Calculate total	         | .SumAsync(s => s.Salary)
+AverageAsync()	               | Calculate average	       | .AverageAsync(s => s.Marks)
+Skip()	                       | Skip records	             | .Skip(10)
+Take()	                       | Limit records	           | .Take(10)
+Distinct()	                   | Remove duplicates	       | .Distinct()
+GroupBy()	                     | Group records	           | .GroupBy(s => s.Department)
+
+Example: Student search
+var students = await _context.Students
+    .Where(s => s.Name.Contains("Rahim"))
+    .OrderByDescending(s => s.Id)
+    .ToListAsync();
+    
+Explanation:
+1.	_context.Students – Access Student table.
+2.	Where() – Filter records.
+3.	Contains() – Search student name.
+4.	OrderByDescending() – Latest ID first.
+5.	ToListAsync() – Execute query and return records.
+
+
+3. Database CRUD functions
+------------------------------------------------------------------------------------
+These functions are essential for database operations.
+Function	                    | Purpose	                              | Laravel equivalent
+------------------------------------------------------------------------------------
+Add()	                        | Insert record	                        | Model::create()
+AddAsync()	                  | Asynchronous insert preparation	      | Model::create()
+Update()	                    | Update record	                        | Model::update()
+Remove()	                    | Delete record	                        | Model::delete()
+FindAsync()	                  | Find by primary key	                  | find()
+SaveChangesAsync()	          | Save database changes	Automatic with Eloquent
+FirstOrDefaultAsync()	        | Get first matching record	            | first()
+ToListAsync()	                | Get multiple records	                | get()
+AsNoTracking()	              | Read-only query optimization	        | No direct equivalent
+Include()	                    | Load related data	                    | with()
+
+//Example: Insert student
+Student student = new Student();
+
+student.Name = "Rahim";
+student.Email = "rahim@gmail.com";
+student.Age = 25;
+
+_context.Students.Add(student);
+
+await _context.SaveChangesAsync();
+//Example: Update student
+var student = await _context.Students.FindAsync(id);
+
+if (student != null)
+{
+    student.Name = "Karim";
+    student.Age = 26;
+
+    await _context.SaveChangesAsync();
+}
+
+//Example: Delete student
+var student = await _context.Students.FindAsync(id);
+
+if (student != null)
+{
+    _context.Students.Remove(student);
+
+    await _context.SaveChangesAsync();
+}
+
+4. Controller functions
+--------------------------------------------------------------------------------------
+These functions are used to communicate between Controllers and Views.
+
+Function	                                  | Purpose	                      | Laravel equivalent
+----------------------------------------------------------------------------------------------------------
+View()	                                    | Return a View	                | return view()
+RedirectToAction()	                        | Redirect to another action	  | redirect()->route()
+Redirect()	                                | Redirect to URL	              | redirect()
+Json()	                                    | Return JSON data	            | response()->json()
+NotFound()	                                | Return 404	                  | abort(404)
+BadRequest()	                              | Return 400	                  | abort(400)
+Ok()	                                      | Return HTTP 200	              | response()->json()
+Content()	                                  | Return plain text	            | response()
+File()	                                    | Return downloadable file	    | response()->download()
+ModelState.IsValid	                        | Validate submitted model	    | $request->validate()
+TempData	                                  | Store temporary data	        | Flash session
+
+///Example: Controller
+public class StudentController : Controller
+{
+    public IActionResult Index()
+    {
+        return View();
+    }
+
+    public IActionResult Create()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    public IActionResult Store(Student student)
+    {
+        if (ModelState.IsValid)
+        {
+            // Save student data
+
+            TempData["Success"] = "Student added successfully!";
+
+            return RedirectToAction("Index");
+        }
+
+        return View("Create", student);
+    }
+}
+
+
+5. Validation functions
+---------------------------------------------------------------
+
+Function / Attribute	                    | Purpose
+------------------------------------------------------------------------------
+[Required]	                              | Required field
+[StringLength(100)]	                      | Maximum string length
+[MinLength(3)]	                          | Minimum length
+[MaxLength(100)]	                        | Maximum length
+[Range(1,100)]	                          | Number range
+[EmailAddress]	                          | Validate email
+[Phone]	                                  | Validate phone
+[Compare("Password")]	                    | Compare two fields
+ModelState.IsValid	                      | Check validation results
+ModelState.AddModelError()	              | Add custom validation error
+
+Example:
+public class Student
+{
+    public int Id { get; set; }
+
+    [Required]
+    [StringLength(100)]
+    public string Name { get; set; }
+
+    [Required]
+    [EmailAddress]
+    public string Email { get; set; }
+
+    [Range(1, 100)]
+    public int Age { get; set; }
+}
+
+
+6. C# collection functions
+------------------------------------------------------------------
+
+Function	                            | Purpose
+--------------------------------------------------------------------------
+List<T>()	                            | Create a list
+.Add()	                              | Add item
+.Remove()	                            | Remove item
+.RemoveAt()	                          | Remove by index
+.Clear()	                            | Remove all items
+.Contains()	                          | Check item
+.Count	                              | Get total items
+.Find()	                              | Find an item
+.ForEach()	                          | Execute action for each item
+.ToArray()	                          | Convert to array
+
+Example:
+List<string> students = new List<string>();
+
+students.Add("Rahim");
+students.Add("Karim");
+students.Add("Hasan");
+
+foreach (var student in students)
+{
+    Console.WriteLine(student);
+}
+
+
+7. Asynchronous functions
+------------------------------------------------------------------------
+ASP.NET Core applications frequently use asynchronous programming.
+
+Function	                        | Purpose
+----------------------------------------------------------------------------
+async	                            | Declare asynchronous method
+await	                            | Wait for asynchronous operation
+Task	                            | Represent asynchronous operation
+Task<T>	                          | Return a value asynchronously
+Task.Delay()	                    | Delay execution
+WhenAll()	                        | Run multiple tasks concurrently
+WhenAny()	                        | Continue when one task completes
+
+Example:
+public async Task<IActionResult> Index()
+{
+    var students = await _context.Students.ToListAsync();
+
+    return View(students);
+}
+
+Here:
+•	async allows asynchronous execution.
+•	Task<IActionResult> represents an asynchronous controller action.
+•	await waits for the database operation.
+•	ToListAsync() retrieves student records asynchronously.
+
+8. Laravel vs ASP.NET Core comparison
+---------------------------------------------------------------------------------
+Operation	                | Laravel	                              | ASP.NET Core
+----------------------------------------------------------------------------------------
+Get all records	          | Model::all()	                        | ToListAsync()
+Find by ID	              | find($id)	                            | FindAsync(id)
+Where	                    | where()	                              | Where()
+First record	            | first()	                              | FirstOrDefaultAsync()
+Insert	                  | create()	                            | Add() + SaveChangesAsync()
+Update	                  | update()	                            | Modify properties + SaveChangesAsync()
+Delete	                  | delete()	                            | Remove() + SaveChangesAsync()
+Count	                    | count()	                              | CountAsync()
+Pagination	              | paginate()	                          | Skip() + Take()
+Validation	              | $request->validate()	                | ModelState.IsValid
+Redirect	                | redirect()	                          | RedirectToAction()
+Return View	              | view()	                              | View()
+Session	                  | session()	                            | HttpContext.Session
+Authentication	          | Auth::user()	                        | User / HttpContext.User
+
+
+9. Recommended learning priority
+-----------------------------------------------------------------------------------------------
+
+1.	C# Fundamentals
+Variables, methods, classes, objects, properties, inheritance, interfaces and polymorphism.
+
+2.	LINQ
+Where(), Select(), FirstOrDefault(), OrderBy(), GroupBy().
+
+3.	Entity Framework Core
+Add(), Update(), Remove(), FindAsync(), SaveChangesAsync().
+
+4.	ASP.NET Core MVC
+Controllers, Actions, Views, Models, Routing and Layouts.
+
+5.	Validation and Authentication
+ModelState, Data Annotations, Identity, Cookies and Middleware.
+
+6.	Advanced Development
+Dependency Injection, Repository Pattern, API, AJAX, File Upload and Pagination.
+
+
+
