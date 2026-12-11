@@ -68,18 +68,19 @@ Explanation:
 3. Database CRUD functions
 ------------------------------------------------------------------------------------
 These functions are essential for database operations.
+
 Function	                    | Purpose	                              | Laravel equivalent
 ------------------------------------------------------------------------------------
-Add()	                        | Insert record	                        | Model::create()
-AddAsync()	                  | Asynchronous insert preparation	      | Model::create()
-Update()	                    | Update record	                        | Model::update()
-Remove()	                    | Delete record	                        | Model::delete()
-FindAsync()	                  | Find by primary key	                  | find()
-SaveChangesAsync()	          | Save database changes	Automatic with Eloquent
-FirstOrDefaultAsync()	        | Get first matching record	            | first()
-ToListAsync()	                | Get multiple records	                | get()
-AsNoTracking()	              | Read-only query optimization	        | No direct equivalent
-Include()	                    | Load related data	                    | with()
+Add()	                        | Insert record	                          | Model::create()
+AddAsync()	                    | Asynchronous insert preparation	      | Model::create()
+Update()	                    | Update record	                          | Model::update()
+Remove()	                    | Delete record	                          | Model::delete()
+FindAsync()	                    | Find by primary key	                  | find()
+SaveChangesAsync()	            | Save database changes	Automatic with Eloquent
+FirstOrDefaultAsync()	        | Get first matching record	              | first()
+ToListAsync()	                | Get multiple records	                  | get()
+AsNoTracking()	                | Read-only query optimization	          | No direct equivalent
+Include()	                    | Load related data	                      | with()
 
 //Example: Insert student
 Student student = new Student();
@@ -116,18 +117,18 @@ if (student != null)
 --------------------------------------------------------------------------------------
 These functions are used to communicate between Controllers and Views.
 
-Function	                                  | Purpose	                      | Laravel equivalent
+Function	                                  | Purpose	                        | Laravel equivalent
 ----------------------------------------------------------------------------------------------------------
-View()	                                    | Return a View	                | return view()
-RedirectToAction()	                        | Redirect to another action	  | redirect()->route()
-Redirect()	                                | Redirect to URL	              | redirect()
-Json()	                                    | Return JSON data	            | response()->json()
-NotFound()	                                | Return 404	                  | abort(404)
-BadRequest()	                              | Return 400	                  | abort(400)
-Ok()	                                      | Return HTTP 200	              | response()->json()
+View()	                                      | Return a View	                | return view()
+RedirectToAction()	                          | Redirect to another action	    | redirect()->route()
+Redirect()	                                  | Redirect to URL	                | redirect()
+Json()	                                      | Return JSON data	            | response()->json()
+NotFound()	                                  | Return 404	                    | abort(404)
+BadRequest()	                              | Return 400	                    | abort(400)
+Ok()	                                      | Return HTTP 200	                | response()->json()
 Content()	                                  | Return plain text	            | response()
-File()	                                    | Return downloadable file	    | response()->download()
-ModelState.IsValid	                        | Validate submitted model	    | $request->validate()
+File()	                                      | Return downloadable file	    | response()->download()
+ModelState.IsValid	                          | Validate submitted model	    | $request->validate()
 TempData	                                  | Store temporary data	        | Flash session
 
 ///Example: Controller
@@ -163,16 +164,16 @@ public class StudentController : Controller
 5. Validation functions
 ---------------------------------------------------------------
 
-Function / Attribute	                    | Purpose
+Function / Attribute	                  | Purpose
 ------------------------------------------------------------------------------
 [Required]	                              | Required field
 [StringLength(100)]	                      | Maximum string length
 [MinLength(3)]	                          | Minimum length
-[MaxLength(100)]	                        | Maximum length
+[MaxLength(100)]	                      | Maximum length
 [Range(1,100)]	                          | Number range
 [EmailAddress]	                          | Validate email
 [Phone]	                                  | Validate phone
-[Compare("Password")]	                    | Compare two fields
+[Compare("Password")]	                  | Compare two fields
 ModelState.IsValid	                      | Check validation results
 ModelState.AddModelError()	              | Add custom validation error
 
@@ -197,13 +198,13 @@ public class Student
 6. C# collection functions
 ------------------------------------------------------------------
 
-Function	                            | Purpose
+Function	                          | Purpose
 --------------------------------------------------------------------------
-List<T>()	                            | Create a list
+List<T>()	                          | Create a list
 .Add()	                              | Add item
-.Remove()	                            | Remove item
+.Remove()	                          | Remove item
 .RemoveAt()	                          | Remove by index
-.Clear()	                            | Remove all items
+.Clear()	                          | Remove all items
 .Contains()	                          | Check item
 .Count	                              | Get total items
 .Find()	                              | Find an item
@@ -232,7 +233,7 @@ Function	                        | Purpose
 async	                            | Declare asynchronous method
 await	                            | Wait for asynchronous operation
 Task	                            | Represent asynchronous operation
-Task<T>	                          | Return a value asynchronously
+Task<T>	                            | Return a value asynchronously
 Task.Delay()	                    | Delay execution
 WhenAll()	                        | Run multiple tasks concurrently
 WhenAny()	                        | Continue when one task completes
@@ -253,22 +254,22 @@ Here:
 
 8. Laravel vs ASP.NET Core comparison
 ---------------------------------------------------------------------------------
-Operation	                | Laravel	                              | ASP.NET Core
+Operation	              | Laravel	                              | ASP.NET Core
 ----------------------------------------------------------------------------------------
-Get all records	          | Model::all()	                        | ToListAsync()
-Find by ID	              | find($id)	                            | FindAsync(id)
-Where	                    | where()	                              | Where()
-First record	            | first()	                              | FirstOrDefaultAsync()
-Insert	                  | create()	                            | Add() + SaveChangesAsync()
-Update	                  | update()	                            | Modify properties + SaveChangesAsync()
-Delete	                  | delete()	                            | Remove() + SaveChangesAsync()
-Count	                    | count()	                              | CountAsync()
+Get all records	          | Model::all()	                      | ToListAsync()
+Find by ID	              | find($id)	                          | FindAsync(id)
+Where	                  | where()	                              | Where()
+First record	          | first()	                              | FirstOrDefaultAsync()
+Insert	                  | create()	                          | Add() + SaveChangesAsync()
+Update	                  | update()	                          | Modify properties + SaveChangesAsync()
+Delete	                  | delete()	                          | Remove() + SaveChangesAsync()
+Count	                  | count()	                              | CountAsync()
 Pagination	              | paginate()	                          | Skip() + Take()
-Validation	              | $request->validate()	                | ModelState.IsValid
-Redirect	                | redirect()	                          | RedirectToAction()
+Validation	              | $request->validate()	              | ModelState.IsValid
+Redirect	              | redirect()	                          | RedirectToAction()
 Return View	              | view()	                              | View()
-Session	                  | session()	                            | HttpContext.Session
-Authentication	          | Auth::user()	                        | User / HttpContext.User
+Session	                  | session()	                          | HttpContext.Session
+Authentication	          | Auth::user()	                      | User / HttpContext.User
 
 
 9. Recommended learning priority
